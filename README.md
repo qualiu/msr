@@ -64,15 +64,17 @@ The `PATH` change applies to the current shell. Run `msr --version` and `nin --v
 
 ## Quick start
 
+Run these examples in a POSIX shell with the verified pair on `PATH`:
+
 ```sh
 msr --help brief
 nin --help brief
-msr -rp ./notes -f '\.txt$' -x 'release' -C
-msr -p ./notes/sample.txt -t 'draft' -o 'ready' -j -C
-printf 'alpha\nalpha\nbeta\n' | nin --first stdin --latter nul -u -PAC
+
+printf 'alpha\nbeta\n' | msr --ignore-env=all -x alpha -PAC
+printf 'alpha\nalpha\nbeta\n' | nin --ignore-env=all --first stdin --latter nul -u -PAC
 ```
 
-The replace example is a preview; inspect it before using `-R` to write. Use `--help topics` to find the runtime documentation and see the [migration notes](tools/readme.txt) for script compatibility.
+The search prints `alpha`; deduplication prints `alpha` and `beta` in first-seen order. Positive exit statuses can be result counts, not errors. Use the [help and examples guide](usage-by-running/README.md) to find topics for Git search, replacement previews, set comparisons, and machine-readable output. See the [migration notes](tools/readme.txt) before reusing scripts written for the old binaries.
 
 ## Run the smoke tests
 
@@ -105,4 +107,4 @@ This is a release gate, separate from the bundled smoke tests. The currently bun
 
 ## Historical material
 
-The [legacy master README](https://github.com/qualiu/msr/blob/master/README.md) preserves the old download commands and examples. The [archived demos](demo/README.md), [performance reports](perf/README.md), and [usage screenshots](usage-by-running/README.md) do not characterize the new binaries. The old benchmark drivers, demo and golden-log runners, file-style wrappers, and process helpers are not supported with this distribution. Use the smoke tests above and the binaries' own help. External extensions and other repositories may still use the legacy downloads.
+The [legacy master README](https://github.com/qualiu/msr/blob/master/README.md) preserves the old download commands and examples. The [archived demos](demo/README.md), [performance reports](perf/README.md), and [help screenshots](usage-by-running/README.md#historical-screenshots) describe earlier binaries. Retired scripts, test inputs, and expected-output logs remain on `master`; use the current smoke tests and built-in help for this draft. External extensions and other repositories may still use the legacy downloads.

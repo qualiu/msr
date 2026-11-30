@@ -1,9 +1,9 @@
 msr and nin migration notes
 ===========================
 
-See the root README for installation. The installed binaries provide their own
-option reference: use --help brief, --help topics, or --help TOPIC. Historical
-screenshots and base test logs are not expected-output fixtures for this batch.
+See the root README for installation and the help and examples guide. The
+running binaries provide their own option reference: use --help brief,
+--help topics, or --help TOPIC.
 
 msr
 ---
@@ -13,7 +13,7 @@ msr
   all-file modes. Specify --pattern-syntax regex or literal with --pattern-file.
 - Empty patterns and the bare -t . and --nt . probes are rejected. Use ^. when
   you mean a nonempty line. Negative line numbers, bad ranges, and a zero
-  divisor in --exit are rejected.
+  divisor in --exit are rejected. Use --help exit for return-value rules.
 - Preview replacements with -o and -j before adding -R. Add -K with -R for
   backups; --force does not permit writes after encoding repair or detection.
 - Use --help dirs for directory inventory. Logical byte totals do not estimate
@@ -34,8 +34,9 @@ Scripts and tests
 -----------------
 - A positive status can be a result count, and POSIX truncates that count to
   eight bits. For automation, use deliberate --exit rules and check stderr.
-  The smoke tests use --exit gt0-to-0,le0-to-1 and check stdout and stderr
-  as well as status, so an empty result is not mistaken for a tool failure.
+  The smoke tests use --exit gt0-to-0,le0-to-1 to map positive counts to 0
+  and nonpositive values to 1. This mapping alone cannot distinguish an
+  empty result from an error. Check stderr and the final report where present.
 - For structured output, use --output-format jsonl and --help jsonl. Read the
   final summary for completeness (scanComplete and hadErrors) and counts;
   do not parse human-readable summaries. Do not mix JSONL with -A or -I.
@@ -48,8 +49,8 @@ Scripts and tests
   a missing reposCoverage field as evidence that all Git targets were covered.
 - linux-test.sh and windows-test.bat test the bundled pair without installing
   it. test-nin.cmd runs only nin checks. They use synthetic inputs rather than
-  extracting commands from docs or comparing old logs. The other historical
-  example scripts and logs are not part of this smoke suite.
+  extracting commands from docs or comparing old logs. Retired test inputs
+  and base logs remain on master, not in this checkout.
 - Legacy benchmark, file-style, process-list, and example/test scripts that
   depended on the old CLI or executed generated commands are retired. Their
   originals remain on master. The pskill.bat and HTML generator stubs stop
