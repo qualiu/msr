@@ -74,7 +74,7 @@ printf 'alpha\nbeta\n' | msr --ignore-env=all -x alpha -PAC
 printf 'alpha\nalpha\nbeta\n' | nin --ignore-env=all --first stdin --latter nul -u -PAC
 ```
 
-The search prints `alpha`; deduplication prints `alpha` and `beta` in first-seen order. Positive exit statuses can be result counts, not errors. Use the [help and examples guide](usage-by-running/README.md) to find topics for Git search, replacement previews, set comparisons, and machine-readable output. See the [migration notes](tools/readme.txt) before reusing scripts written for the old binaries.
+The search prints `alpha`; deduplication prints `alpha` and `beta` in first-seen order. By default, these examples exit with statuses 1 and 2, respectively: positive statuses can be result counts, not errors. Use the [help and examples guide](usage-by-running/README.md) to find topics for Git search, replacement previews, set comparisons, and machine-readable output. See the [migration notes](tools/readme.txt) before reusing scripts written for the old binaries.
 
 ## Run the smoke tests
 
