@@ -26,6 +26,8 @@ $fixture = Join-Path ([IO.Path]::GetTempPath()) "msr-smoke-$([guid]::NewGuid().T
 $null = [IO.Directory]::CreateDirectory($fixture)
 $inputPath = Join-Path $fixture 'with space.txt'
 $stderrPath = Join-Path $fixture 'stderr.txt'
+$childDir = Join-Path $fixture 'child'
+$parentPath = [IO.Path]::Combine($childDir, '..', 'with space.txt')
 $options = '--ignore-env=all', '--exit', 'gt0-to-0,le0-to-1'
 
 function Invoke-CheckedTool {
@@ -75,7 +77,9 @@ function Read-Jsonl {
 try {
     [IO.File]::WriteAllText($inputPath, "alpha`nbeta`n")
     if (-not $NinOnly) {
+        $null = [IO.Directory]::CreateDirectory($childDir)
         Assert-Rows 'msr file search' $msr @('-p', $inputPath, '-t', '^alpha$') alpha
+        Assert-Rows 'msr parent path' $msr @('-p', $parentPath, '-t', '^alpha$') alpha
         Assert-Rows 'msr no match' $msr @('-p', $inputPath, '-t', '^missing$') -Status 1
         Assert-Rows 'msr pipe search' $msr @('-t', '^alpha$') alpha -InputRows @('alpha', 'beta')
         Assert-Rows 'msr replacement preview' $msr @('-p', $inputPath, '-t', '^alpha$', '-o', 'gamma') gamma
@@ -100,6 +104,7 @@ try {
 } finally {
     [IO.File]::Delete($stderrPath)
     [IO.File]::Delete($inputPath)
+    if ([IO.Directory]::Exists($childDir)) { [IO.Directory]::Delete($childDir) }
     [IO.Directory]::Delete($fixture)
 }
 

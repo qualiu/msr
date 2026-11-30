@@ -91,7 +91,7 @@ bash tools/linux-test.sh
 pwsh -NoProfile -File .\tools\tests\windows-smoke.ps1 -Architecture x86
 ```
 
-The main tests cover file search, an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results.
+The main tests cover file search (including spaces and parent components in paths), an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results.
 
 ### Verify Git coverage on a release candidate
 
@@ -101,4 +101,4 @@ This is a release gate, separate from the bundled smoke tests. Binaries that pre
 
 ## Historical material
 
-The [legacy master README](https://github.com/qualiu/msr/blob/master/README.md) preserves the old download commands, screenshots, and examples. The [historical performance reports](perf/README.md) and [usage screenshots](usage-by-running/README.md) do not characterize the new binaries. External extensions and other repositories may still use the legacy downloads.
+The [legacy master README](https://github.com/qualiu/msr/blob/master/README.md) preserves the old download commands and examples. The [archived demos](demo/README.md), [performance reports](perf/README.md), and [usage screenshots](usage-by-running/README.md) do not characterize the new binaries. The old benchmark drivers, demo and golden-log runners, file-style wrappers, and process helpers are not supported with this distribution. Use the smoke tests above and the binaries' own help. External extensions and other repositories may still use the legacy downloads.

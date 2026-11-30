@@ -10,12 +10,16 @@ tool_dir=$(cd "$(dirname "$0")" && pwd)
 msr=$(bash "$tool_dir/get-exe-path.sh" msr)
 nin=$(bash "$tool_dir/get-exe-path.sh" nin)
 fixture=$(mktemp -d "${TMPDIR:-/tmp}/msr-smoke.XXXXXX")
-trap 'rm -f -- "$fixture/with space.txt" "$fixture/stderr"; rmdir -- "$fixture"' EXIT
+trap 'rm -f -- "$fixture/with space.txt" "$fixture/stderr"; rmdir -- "$fixture/child" "$fixture"' EXIT
+mkdir -- "$fixture/child"
 input="$fixture/with space.txt"
 printf 'alpha\nbeta\n' > "$input"
 input_arg=$input
+parent_arg="$fixture/child/../with space.txt"
 case $(uname -s) in
-    CYGWIN*) input_arg=$(cygpath -aw "$input") ;;
+    CYGWIN*)
+        input_arg=$(cygpath -aw "$input")
+        parent_arg="$(cygpath -aw "$fixture")\child\..\with space.txt" ;;
 esac
 
 expect_output() {
@@ -41,6 +45,7 @@ expect_output() {
 
 exit_rule=gt0-to-0,le0-to-1
 expect_output 0 alpha "$msr" --ignore-env=all -p "$input_arg" -t '^alpha$' -PAC --exit "$exit_rule"
+expect_output 0 alpha "$msr" --ignore-env=all -p "$parent_arg" -t '^alpha$' -PAC --exit "$exit_rule"
 expect_output 1 '' "$msr" --ignore-env=all -p "$input_arg" -t '^missing$' -PAC --exit "$exit_rule"
 expect_output 0 gamma "$msr" --ignore-env=all -p "$input_arg" -t '^alpha$' -o gamma -PAC --exit "$exit_rule"
 expect_output 0 $'alpha\nbeta' cat "$input"

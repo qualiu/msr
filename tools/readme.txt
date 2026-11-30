@@ -50,6 +50,7 @@ Scripts and tests
   it. test-nin.cmd runs only nin checks. They use synthetic inputs rather than
   extracting commands from docs or comparing old logs. The other historical
   example scripts and logs are not part of this smoke suite.
-- psall.bat remains a legacy process-list helper and has not been validated
-  against the current Windows pair. pskill.bat and the historical HTML help
-  generator are disabled on this branch. Their old versions remain on master.
+- Legacy benchmark, file-style, process-list, and example/test scripts that
+  depended on the old CLI or executed generated commands are retired. Their
+  originals remain on master. The pskill.bat and HTML generator stubs stop
+  without running commands. Use the current smoke tests and built-in help.
