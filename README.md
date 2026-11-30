@@ -20,9 +20,9 @@ The [MD5 manifest](tools/md5.txt) is retained for compatibility and covers the s
 | FreeBSD amd64 | `msr-x64.freebsd`, `nin-x64.freebsd` |
 
 - **Apple Silicon:** this exact pair passed native regression testing. There is no Intel or universal macOS build in this draft; use a native ARM64 shell on Apple Silicon.
-- **Windows:** the x64 and x86 pairs passed smoke tests on an x64 Windows host and use the VC runtime and UCRT. The ARM64 pair was checked for checksums and PE architecture, not native execution. These checks do not establish support for older Windows versions.
-- **Linux and FreeBSD:** Linux x64 and x86 passed smoke tests under WSL. Linux x64 and ARM64 are dynamically linked GNU builds, Linux x86 is static, and FreeBSD amd64 is dynamic. No runtime validation is reported here for Linux ARM64 or FreeBSD; binary presence does not establish a minimum supported OS.
-- **Windows shells:** CMD, PowerShell, Cygwin, and MinGW (including Git Bash) use the same Windows executables for the selected architecture. There is no separate Cygwin download on this branch. When passing Cygwin paths to the native executables, use `cygpath -aw` to convert them to absolute Windows paths.
+- **Windows:** the x64 and x86 pairs passed smoke tests on an x64 Windows host (x86 under WOW64). They use the VC runtime and UCRT. The ARM64 pair was checked for checksums and PE architecture, not native execution. These checks do not establish support for older Windows versions.
+- **Linux and FreeBSD:** Linux x64 and x86 passed smoke tests under WSL. Native `--version` checks also passed for the exact Linux x64, x86, and ARM64 pairs and the FreeBSD amd64 pair; these are startup checks, not full functional tests or minimum-OS claims. Linux x64 and ARM64 are dynamically linked GNU builds, Linux x86 is static, and FreeBSD amd64 is dynamic.
+- **Windows shells:** CMD, PowerShell, Cygwin, and MinGW (including Git Bash) use the same Windows executables for the selected architecture. The bundled x64 and x86 pairs passed `--version` checks in CMD, MinGW, and Cygwin. There is no separate Cygwin download on this branch. When passing Cygwin paths to the native executables, use `cygpath -aw` to convert them to absolute Windows paths.
 
 ### POSIX
 
@@ -101,7 +101,7 @@ Run `python3 tools/tests/distribution-manifest.py` (Python 3.9+) to check the pl
 
 With Python 3 and Git available, run `python3 tools/tests/repos-regression.py <MSR_BINARY> <EXPECTED_SHA256>` for each target build that claims the Git coverage fix. On Windows, use `py -3` if `python3` is not available. The gate checks the binary's digest before running it and tests mixed targets, valid empty repositories, Git errors, count exits, and candidate listing with `--git-ls-args`.
 
-This is a release gate, separate from the bundled smoke tests. Binaries that predate `reposCoverage` fail this gate. A pass applies only to the exact binary and environment tested.
+This is a release gate, separate from the bundled smoke tests. The currently bundled `msr` binaries predate the Git coverage fix and do not pass it: do not use their `scanComplete` value alone to infer that `--repos` covered every target. A pass applies only to the exact binary and environment tested.
 
 ## Historical material
 
