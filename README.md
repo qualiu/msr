@@ -93,7 +93,11 @@ pwsh -NoProfile -File .\tools\tests\windows-smoke.ps1 -Architecture x86
 
 The main tests cover file search (including spaces and parent components in paths), an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results.
 
-### Verify Git coverage on a release candidate
+### Check a release candidate
+
+Run `python3 tools/tests/distribution-manifest.py` (Python 3.9+) to check the platform map, exact file coverage, and both hashes for every bundled binary. Pass `--tools-dir <STAGED_DIRECTORY>` to check a package before updating the checkout. The MD5 compatibility file must keep its single spaces and CRLF line endings; only SHA-256 is used for installation checks.
+
+#### Git coverage
 
 With Python 3 and Git available, run `python3 tools/tests/repos-regression.py <MSR_BINARY> <EXPECTED_SHA256>` for each target build that claims the Git coverage fix. On Windows, use `py -3` if `python3` is not available. The gate checks the binary's digest before running it and tests mixed targets, valid empty repositories, Git errors, count exits, and candidate listing with `--git-ls-args`.
 
