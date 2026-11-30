@@ -6,6 +6,8 @@
 
 This branch is a distribution draft. It has no new public release URL. Use the files from the same trusted checkout and verify them against its [SHA-256 manifest](tools/SHA256SUMS). Do not combine a manifest from one revision with binaries from another.
 
+The [MD5 manifest](tools/md5.txt) is retained for compatibility and also lists the legacy Cygwin binaries. Installation checks use SHA-256, not MD5.
+
 | Target | Bundled pair |
 | --- | --- |
 | Windows ARM64 | `msr-arm64.exe`, `nin-arm64.exe` |
