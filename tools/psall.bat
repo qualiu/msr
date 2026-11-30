@@ -14,11 +14,13 @@
 @echo off
 SetLocal EnableExtensions EnableDelayedExpansion
 
-where msr.exe 2>nul >nul || if not exist %~dp0\msr.exe powershell -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri https://github.com/qualiu/msr/blob/master/tools/msr.exe?raw=true -OutFile %~dp0\msr.exe"
-where msr.exe 2>nul >nul || set "PATH=%~dp0;%PATH%;"
+where msr.exe >nul 2>nul || (
+    >&2 echo Install the verified msr.exe on PATH before running this script.
+    exit /b 1
+)
 
 msr -z "LostArg%~1" -t "^LostArg(|-h|--help|/\?)$" > nul || (
-    echo To see msr.exe matching options just run: msr --help | msr -PA -ie "options|\S*msr\S*" -x msr
+    echo For matching options, run: msr --help search
     echo Usage  : %~n0 -t/-x "process-match-options"  -e "to-enhance"  -H "header-lines", ... -P, etc. | msr -aPA -e "\s+-+\w+\s+|-[txP]" -x %~n0
     echo Example: %~n0 -H 9 -T 9 -P  | msr -aPA -e "\s+-+\w+\s+" -x %~n0
     echo Example: %~n0 -it C:\\Windows --nx msr.exe | msr -PA -e "\s+-\w\s+" | msr -aPA -e "\s+-+\w+\s+" -x %~n0
@@ -50,11 +52,11 @@ if "!PidPattern!" == "" (
 )
 
 for /f "tokens=*" %%a in ('echo %* ^| msr -t "^(\d+[\s\d]*)\s*(.*)" -o "\2" -PAC') do set OtherArgs=%%a
-msr -z %* -t . >nul 2>nul
+msr -z justTestArgs %* -t "^." >nul 2>nul
 if !ERRORLEVEL! NEQ -1 (
     set ColorPid=-t "^(!PidPattern!)|(?=\d+\t)(!PidPattern!)"
 ) else (
-    msr -z %* -e .  >nul 2>nul
+    msr -z justTestArgs %* -e "^." >nul 2>nul
     if !ERRORLEVEL! NEQ -1 set ColorPid=-e "^(!PidPattern!)|^\d+\t(!PidPattern!)"
 )
 

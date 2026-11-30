@@ -2,7 +2,7 @@
 ThisDir="$( cd "$( dirname "$0" )" && pwd )"
 cd "$(dirname $0)"
 
-msr=$(bash $ThisDir/get-exe-path.sh msr 1)
+msr=$(bash "$ThisDir/get-exe-path.sh" msr 1) || exit 1
 if [ ! -f "$msr" ]; then
     echo "Not found msr as above." >&2 ;
     exit -1

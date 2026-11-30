@@ -5,16 +5,8 @@
 #==================================================================
 
 ThisDir="$( cd "$( dirname "$0" )" && pwd )"
-SYS_TYPE=$(uname -s | sed 's/_.*//g' | awk '{print tolower($0)}')
-
-which msr 2>/dev/null 1>&2
-if [ $? -ne 0 ]; then
-sh $ThisDir/check-download-tools.sh
-    if [ $? -ne 0 ]; then
-        echo "Failed to call $ThisDir/check-download-tools.sh" >&2
-        exit -1
-    fi
-fi
+msr_path=$(bash "$ThisDir/tools/get-exe-path.sh" msr) || exit 1
+msr() { "$msr_path" "$@"; }
 
 msr -z "LostArg$1" -t "^LostArg(|-h|--help|/\?)$" > /dev/null
 if [ $? -ne 0 ]; then

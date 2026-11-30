@@ -24,11 +24,10 @@ if [ -z "$TestTimes" ]; then
     TestTimes=1
 fi
 
-## alias msr=msr.cygwin/msr.gcc* or make link to it : ln -s msr.gcc*/msr.cygwin /usr/bin/msr
 msr=$(which msr)
 if [ -z "$msr" ]; then
     ThisDir="$( cd "$( dirname "$0" )" && pwd )"
-    msr=$(bash $ThisDir/../tools/get-exe-path.sh msr 1)
+    msr=$(bash "$ThisDir/../tools/get-exe-path.sh" msr 1) || exit 1
 fi
 
 function GetCPUCoresInfo() {

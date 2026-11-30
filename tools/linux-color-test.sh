@@ -1,5 +1,4 @@
 #!/bin/bash
-# For example of msr.gcc48, just replace the windows test command and execute them by -X
 ThisDir="$( cd "$( dirname "$0" )" && pwd )"
 cd "$(dirname $0)"
 function show_error() {
@@ -19,8 +18,8 @@ function exit_error() {
     exit -1
 }
 
-msr=$(bash $ThisDir/get-exe-path.sh msr 1)
-nin=$(bash $ThisDir/get-exe-path.sh nin 1)
+msr=$(bash "$ThisDir/get-exe-path.sh" msr 1) || exit 1
+nin=$(bash "$ThisDir/get-exe-path.sh" nin 1) || exit 1
 if [ ! -f "$msr" ] || [ ! -f "$nin" ]; then
     exit_error "Not found msr or nin as above."
 fi
