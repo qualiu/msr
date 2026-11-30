@@ -9,6 +9,8 @@ msr
 ---
 - Give -r an explicit input source, such as -rp ./notes. Document paths with
   --paths or -p; --path is a compatibility spelling.
+- Use --help patterns for UTF-8 pattern files and the any, all-row, and
+  all-file modes. Specify --pattern-syntax regex or literal with --pattern-file.
 - Empty patterns and the bare -t . and --nt . probes are rejected. Use ^. when
   you mean a nonempty line. Negative line numbers, bad ranges, and a zero
   divisor in --exit are rejected.
@@ -24,16 +26,23 @@ nin
 - Prefer named sources, for example --first stdin --latter nul. A bare -- does
   not act as a general end-of-options marker. Use NIN_DEFAULT_ARGS for output
   defaults, or --ignore-env=all when reproducibility matters.
+- FIRST minus LATTER is directional. Use -m for intersection; use -Z for
+  newline-terminated files when a final empty row is not a key. With
+  --regex-first or --regex-latter, group 1 supplies the comparison key.
 
 Scripts and tests
 -----------------
 - A positive status can be a result count, and POSIX truncates that count to
   eight bits. For automation, use deliberate --exit rules and check stderr.
-  Use the structured report fields from --help reports rather than parsing the
-  layout of a summary or help page.
-- linux-test.sh uses only temporary synthetic input and the verified bundled
-  pair. windows-test.bat is a smoke test for the verified pair installed on PATH.
-  Neither executes commands extracted from docs or compares old golden logs.
+  The smoke tests use --exit gt0-to-0,le0-to-1 and check stdout and stderr
+  as well as status, so an empty result is not mistaken for a tool failure.
+- For structured output, use --output-format jsonl and --help jsonl. Read the
+  final summary for completeness (scanComplete and hadErrors) and counts;
+  do not parse human-readable summaries. Do not mix JSONL with -A or -I.
+- linux-test.sh and windows-test.bat test the bundled pair without installing
+  it. test-nin.cmd runs only nin checks. They use synthetic inputs rather than
+  extracting commands from docs or comparing old logs. The other historical
+  example scripts and logs are not part of this smoke suite.
 - psall.bat remains a legacy process-list helper and has not been validated
   against the current Windows pair. pskill.bat and the historical HTML help
   generator are disabled on this branch. Their old versions remain on master.

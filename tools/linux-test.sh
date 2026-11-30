@@ -15,14 +15,16 @@ input="$fixture/with space.txt"
 printf 'alpha\nbeta\n' > "$input"
 
 expect_output() {
-    local expected=$1 actual
-    shift
-    actual=$("$@" 2> "$fixture/stderr") || {
-        cat "$fixture/stderr" >&2
-        return 1
-    }
-    if [[ $actual != "$expected" || -s "$fixture/stderr" ]]; then
-        printf 'Expected [%s], got [%s].\n' "$expected" "$actual" >&2
+    local expected_status=$1 expected=$2 actual status=0
+    shift 2
+    actual=$("$@" 2> "$fixture/stderr") || status=$?
+    if [[ $msr == *.exe ]]; then
+        actual=${actual//$'\r\n'/$'\n'}
+        actual=${actual%$'\r'}
+    fi
+    if [[ $status != "$expected_status" || $actual != "$expected" || -s "$fixture/stderr" ]]; then
+        printf 'Expected status %s and output [%s]; got status %s and output [%s].\n' \
+            "$expected_status" "$expected" "$status" "$actual" >&2
         cat "$fixture/stderr" >&2
         return 1
     fi
@@ -34,11 +36,19 @@ expect_output() {
 "$nin" --ignore-env=all --help topics > /dev/null
 
 exit_rule=gt0-to-0,le0-to-1
-expect_output alpha "$msr" --ignore-env=all -p "$input" -t '^alpha$' -PAC --exit "$exit_rule"
-expect_output gamma "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -PAC --exit "$exit_rule"
-expect_output alpha "$msr" --ignore-env=all -p "$input" -t '^alpha$' -PAC --exit "$exit_rule"
-expect_output '' "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -R -PAC --exit "$exit_rule"
-expect_output gamma "$msr" --ignore-env=all -p "$input" -t '^gamma$' -PAC --exit "$exit_rule"
-printf 'alpha\nalpha\nbeta\n' | expect_output $'alpha\nbeta' "$nin" --ignore-env=all --first stdin --latter nul -u -PAC --exit "$exit_rule"
+expect_output 0 alpha "$msr" --ignore-env=all -p "$input" -t '^alpha$' -PAC --exit "$exit_rule"
+expect_output 1 '' "$msr" --ignore-env=all -p "$input" -t '^missing$' -PAC --exit "$exit_rule"
+expect_output 0 gamma "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -PAC --exit "$exit_rule"
+expect_output 0 $'alpha\nbeta' cat "$input"
+expect_output 0 '' "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -R -PAC --exit "$exit_rule"
+expect_output 0 $'gamma\nbeta' cat "$input"
+printf 'alpha\nalpha\nbeta\n' | expect_output 0 $'alpha\nbeta' \
+    "$nin" --ignore-env=all --first stdin --latter nul -u -PAC --exit "$exit_rule"
+printf 'alpha\nalpha\nbeta\n' | expect_output 0 alpha \
+    "$nin" --ignore-env=all --first stdin --latter "$input" -u -Z -PAC --exit "$exit_rule"
+printf 'gamma\nbeta\n' | expect_output 1 '' \
+    "$nin" --ignore-env=all --first stdin --latter "$input" -u -Z -PAC --exit "$exit_rule"
+printf 'id=alpha:first\nid=beta:first\nid=alpha:duplicate\n' | expect_output 0 $'alpha\nbeta' \
+    "$nin" --ignore-env=all --first stdin --latter nul --regex-first '^id=([a-z]+):' -u -PAC --exit "$exit_rule"
 
 printf 'Bundled msr and nin smoke tests passed.\n'

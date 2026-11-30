@@ -20,8 +20,8 @@ The [MD5 manifest](tools/md5.txt) is retained for compatibility and also lists t
 | FreeBSD amd64 | `msr-x64.freebsd`, `nin-x64.freebsd` |
 
 - **Apple Silicon:** this exact pair passed native regression testing. There is no Intel or universal macOS build in this draft; use a native ARM64 shell on Apple Silicon.
-- **Windows:** the ARM64 files are native ARM64 PE binaries. Their checksums and architecture were verified; native execution is not yet attested here. A Win32 binary is not proof of support for older Windows. The x64 and x86 pairs use the VC runtime and UCRT.
-- **Linux and FreeBSD:** Linux x64 and ARM64 are dynamically linked GNU builds, Linux x86 is static, and FreeBSD amd64 is dynamic. Binary presence does not establish a minimum supported OS. Start Linux ARM64 validation on Ubuntu 24.04.
+- **Windows:** the x64 and x86 pairs passed smoke tests on an x64 Windows host and use the VC runtime and UCRT. The ARM64 pair was checked for checksums and PE architecture, not native execution. These checks do not establish support for older Windows versions.
+- **Linux and FreeBSD:** Linux x64 and x86 passed smoke tests under WSL. Linux x64 and ARM64 are dynamically linked GNU builds, Linux x86 is static, and FreeBSD amd64 is dynamic. No runtime validation is reported here for Linux ARM64 or FreeBSD; binary presence does not establish a minimum supported OS.
 - **Cygwin:** the standalone legacy files are retained for now but are not part of this verified batch. The current Windows x64 pair still needs a Cygwin path, pipe, and quoting test before replacing them.
 
 ### POSIX
@@ -60,7 +60,7 @@ foreach ($tool in $pair) {
 $env:PATH = "$bin;$env:PATH"
 ```
 
-The `PATH` change applies to the current shell. Run `msr --version` and `nin --version` to confirm which tools you are using.
+The `PATH` change applies to the current shell. Run `msr --version` and `nin --version` to confirm which tools you are using. The tested Windows and Linux x64/x86 pairs in this draft report the build stamp `2026-11-30 12:34:56 +0800`.
 
 ## Quick start
 
@@ -73,6 +73,25 @@ printf 'alpha\nalpha\nbeta\n' | nin --first stdin --latter nul -u -PAC
 ```
 
 The replace example is a preview; inspect it before using `-R` to write. Use `--help topics` to find the runtime documentation and see the [migration notes](tools/readme.txt) for script compatibility.
+
+## Run the smoke tests
+
+Run the commands from the repository root. The tests verify the bundled files against SHA-256, ignore user-level tool defaults, and use temporary synthetic input. No installed `msr` or `nin` is required.
+
+```bash
+# Linux, Apple Silicon macOS, FreeBSD amd64, or Git Bash on Windows
+bash tools/linux-test.sh
+```
+
+```powershell
+# Windows with PowerShell 7 (pwsh on PATH)
+.\tools\windows-test.bat
+.\tools\test-nin.cmd
+# Optionally select the x86 pair on a host that can run it
+pwsh -NoProfile -File .\tools\tests\windows-smoke.ps1 -Architecture x86
+```
+
+The main tests cover file search, an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results. The Bash entry point does not support Cygwin in this draft.
 
 ## Historical material
 
