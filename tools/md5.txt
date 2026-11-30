@@ -6,7 +6,6 @@
 ecc5ceac1802751ec426e1ba3015c3c3 msr-x64.linux
 643b8463df4520d8645ba9a1973f11bd msr-x86.exe
 4a7b6523b9176d2ac10f1ae5d370145c msr-x86.linux
-3e52607db29763a022d43f208c95c0ef msr.cygwin
 fa41c3a62278f84358db123c3ca7df1b nin-arm64.darwin
 15cce66fde8859c7d94dc04eb6e0eb3f nin-arm64.exe
 0406f8322822a2e13db42f1a8b002322 nin-arm64.linux
@@ -15,4 +14,3 @@ fa41c3a62278f84358db123c3ca7df1b nin-arm64.darwin
 c65de3cc47cac9a7a6fff3851b51f2fa nin-x64.linux
 48a064310bc0b0ffcee548fdeb42efa5 nin-x86.exe
 fafb1b1a2b8e1ceec3f865850b76c11c nin-x86.linux
-7065d8961ab4b9fa5b421a1483f25b01 nin.cygwin
