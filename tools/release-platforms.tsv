@@ -1,0 +1,8 @@
+Darwin	arm64	-arm64.darwin
+FreeBSD	x64	-x64.freebsd
+Linux	arm64	-arm64.linux
+Linux	x64	-x64.linux
+Linux	x86	-x86.linux
+Windows	arm64	-arm64.exe
+Windows	x64	-x64.exe
+Windows	x86	-x86.exe

@@ -1,62 +1,72 @@
 #!/bin/bash
-# For example of msr.gcc48, just replace the windows test command and execute them by -X
-if [ -z "$1" ]; then
-    echo "Usage:  exe-name [show-path](default: 0) [not-check-set-executable](default: 0)"
-    echo "Example: msr"
-    echo "Example: nin 1"
-    exit 0
+set -eu
+
+case ${1:-} in
+    ''|-h|--help)
+        printf 'Usage: %s TOOL [SHOW_PATH] [NO_CHMOD]\n' "${0##*/}"
+        printf 'Verify and print the bundled path for msr or nin.\n'
+        exit 0 ;;
+    msr|nin) tool=$1 ;;
+    *) printf 'Expected msr or nin, got: %s\n' "$1" >&2; exit 2 ;;
+esac
+
+tool_dir=$(cd "$(dirname "$0")" && pwd)
+system=$(uname -s)
+arch=$(uname -m)
+case $system in
+    MINGW*|MSYS*)
+        system=Windows
+        arch=${PROCESSOR_ARCHITEW6432:-${PROCESSOR_ARCHITECTURE:-$arch}} ;;
+    CYGWIN*)
+        printf 'This draft has no verified Cygwin pair. Use the legacy master distribution.\n' >&2
+        exit 1 ;;
+esac
+case $arch in
+    aarch64|arm64|ARM64) arch=arm64 ;;
+    amd64|AMD64|x86_64) arch=x64 ;;
+    i[3-6]86|x86) arch=x86 ;;
+esac
+
+suffix=$(awk -v target_os="$system" -v target_arch="$arch" '
+    $1 == target_os && $2 == target_arch { print $3; matches++ }
+    END { if (matches != 1) exit 1 }
+' "$tool_dir/release-platforms.tsv") || {
+    printf 'No bundled binary for %s/%s.\n' "$system" "$arch" >&2
+    exit 1
+}
+name=$tool$suffix
+path=$tool_dir/$name
+if [[ ! -f $path || -L $path ]]; then
+    printf 'Bundled binary is missing or not a regular file: %s\n' "$path" >&2
+    exit 1
 fi
+expected=$(awk -v name="$name" '
+    $2 == name { print $1; matches++ }
+    END { if (matches != 1) exit 1 }
+' "$tool_dir/SHA256SUMS") || {
+    printf 'Expected exactly one SHA-256 entry for %s.\n' "$name" >&2
+    exit 1
+}
 
-ThisDir="$( cd "$( dirname "$0" )" && pwd )"
-cd "$(dirname $0)"
-ExeName=$1
-ShowPath=$2
-NotCheckSetExecutable=$3
-
-SYS_ARCH=$(uname -m | awk '{print tolower($0)}')
-SYS_TYPE=$(uname -s | sed 's/[_-].*//g' | awk '{print tolower($0)}')
-DEFAULT_SUFFIX="-$SYS_ARCH.$SYS_TYPE"
-
-if [ "$SYS_TYPE" == "darwin" ] || [ "$SYS_ARCH" == "aarch64" ] || [ "$DEFAULT_SUFFIX" == "-amd64.freebsd" ]; then
-    toolSuffix=$DEFAULT_SUFFIX
-elif [ "$SYS_TYPE" == "linux" ]; then
-    if [ -n "$(echo "$SYS_ARCH" | grep -iE "i386|i686")" ]; then
-        toolSuffix=-i386.gcc48
-    else
-        toolSuffix=.gcc48
-    fi
-elif [ "$SYS_TYPE" == "cygwin" ]; then
-    toolSuffix=.cygwin
-elif [ -n "$(echo "$SYS_TYPE" | grep -iE "MinGW")" ]; then
-    toolSuffix=.exe
-    echo "WARNING: MinGW is not fully supported: $0" | grep -E --color=always ".+" >&2
+if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum < "$path")
+elif command -v shasum >/dev/null 2>&1; then
+    actual=$(shasum -a 256 < "$path")
+elif command -v sha256 >/dev/null 2>&1; then
+    actual=$(sha256 -q < "$path")
 else
-    echo "Unknow system type: $(uname -smr)" | grep -E --color=always ".+" >&2
-    exit -1
+    printf 'No SHA-256 utility found.\n' >&2
+    exit 1
 fi
-
-exePath=$ThisDir/$ExeName$toolSuffix
-if [ ! -f "$exePath" ]; then
-    if [ -n "$(which $ExeName 2>/dev/null)" ]; then
-        exePath=$(which $ExeName) # | sed -r 's/.*?:\s*(\S+).*/\1/')
-    elif [ -n "$(alias $ExeName)" ]; then
-        exePath=$(alias $ExeName | sed -r 's/.*?=\s*(\S+).*/\1/')
-    fi
+if [[ ${actual%% *} != "$expected" ]]; then
+    printf 'SHA-256 mismatch: %s\n' "$path" >&2
+    exit 1
 fi
-
-if [ ! -f "$exePath" ]; then
-    echo "$0: Not found $ExeName" | grep -E --color=auto ".+" >&2
-    exit -1
+if [[ $system != Windows && ! -x $path && ${3:-0} != 1 ]]; then
+    printf 'Bundled binary is not executable: %s\n' "$path" >&2
+    exit 1
 fi
-
-echo $exePath
-if [ ! -x $exePath ] && [ "$NotCheckSetExecutable" != "1" ]; then
-    echo "$0: Will set executable: $exePath" >&2
-    chmod +x $exePath
+if [[ ${2:-0} == 1 ]]; then
+    printf 'Verified %s at %s\n' "$tool" "$path" >&2
 fi
-
-if [ "$ShowPath" = "1" ]; then
-    echo "Found $ExeName at: $exePath" >&2
-fi
-
-exit 0
+printf '%s\n' "$path"
