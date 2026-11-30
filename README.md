@@ -22,11 +22,11 @@ The [MD5 manifest](tools/md5.txt) is retained for compatibility and covers the s
 - **Apple Silicon:** this exact pair passed native regression testing. There is no Intel or universal macOS build in this draft; use a native ARM64 shell on Apple Silicon.
 - **Windows:** the x64 and x86 pairs passed smoke tests on an x64 Windows host and use the VC runtime and UCRT. The ARM64 pair was checked for checksums and PE architecture, not native execution. These checks do not establish support for older Windows versions.
 - **Linux and FreeBSD:** Linux x64 and x86 passed smoke tests under WSL. Linux x64 and ARM64 are dynamically linked GNU builds, Linux x86 is static, and FreeBSD amd64 is dynamic. No runtime validation is reported here for Linux ARM64 or FreeBSD; binary presence does not establish a minimum supported OS.
-- **Cygwin:** the standalone legacy files are retained for now but are not part of this verified batch. The current Windows x64 pair still needs a Cygwin path, pipe, and quoting test before replacing them.
+- **Windows shells:** CMD, PowerShell, Cygwin, and MinGW (including Git Bash) use the same Windows executables for the selected architecture. There is no separate Cygwin download on this branch. When passing Cygwin paths to the native executables, use `cygpath -aw` to convert them to absolute Windows paths.
 
 ### POSIX
 
-From the repository root, run `bash check-download-tools.sh`. It prints the two bundled paths, in `msr`, `nin` order, only after both pass SHA-256 verification. It neither downloads nor uses an installed copy. Run those paths directly or install the verified files under the names `msr` and `nin` in a user-owned directory on `PATH`.
+From the repository root, run `bash check-download-tools.sh`. It prints the two bundled paths, in `msr`, `nin` order, only after both pass SHA-256 verification. It neither downloads nor uses an installed copy. Run those paths directly or install the verified tools in a user-owned directory on `PATH` under the command names `msr` and `nin`. In Cygwin and Git Bash, the paths point to the Windows executables; keep the `.exe` extension when installing.
 
 ### Windows
 
@@ -79,7 +79,7 @@ The replace example is a preview; inspect it before using `-R` to write. Use `--
 Run the commands from the repository root. The tests verify the bundled files against SHA-256, ignore user-level tool defaults, and use temporary synthetic input. No installed `msr` or `nin` is required.
 
 ```bash
-# Linux, Apple Silicon macOS, FreeBSD amd64, or Git Bash on Windows
+# Linux, Apple Silicon macOS, FreeBSD amd64, Cygwin, or Git Bash
 bash tools/linux-test.sh
 ```
 
@@ -91,7 +91,7 @@ bash tools/linux-test.sh
 pwsh -NoProfile -File .\tools\tests\windows-smoke.ps1 -Architecture x86
 ```
 
-The main tests cover file search, an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results. The Bash entry point does not support Cygwin in this draft.
+The main tests cover file search, an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results.
 
 ## Historical material
 

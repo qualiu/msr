@@ -14,12 +14,9 @@ tool_dir=$(cd "$(dirname "$0")" && pwd)
 system=$(uname -s)
 arch=$(uname -m)
 case $system in
-    MINGW*|MSYS*)
+    MINGW*|MSYS*|CYGWIN*)
         system=Windows
         arch=${PROCESSOR_ARCHITEW6432:-${PROCESSOR_ARCHITECTURE:-$arch}} ;;
-    CYGWIN*)
-        printf 'This draft has no verified Cygwin pair. Use the legacy master distribution.\n' >&2
-        exit 1 ;;
 esac
 case $arch in
     aarch64|arm64|ARM64) arch=arm64 ;;

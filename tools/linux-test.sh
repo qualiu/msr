@@ -13,6 +13,10 @@ fixture=$(mktemp -d "${TMPDIR:-/tmp}/msr-smoke.XXXXXX")
 trap 'rm -f -- "$fixture/with space.txt" "$fixture/stderr"; rmdir -- "$fixture"' EXIT
 input="$fixture/with space.txt"
 printf 'alpha\nbeta\n' > "$input"
+input_arg=$input
+case $(uname -s) in
+    CYGWIN*) input_arg=$(cygpath -aw "$input") ;;
+esac
 
 expect_output() {
     local expected_status=$1 expected=$2 actual status=0
@@ -36,18 +40,18 @@ expect_output() {
 "$nin" --ignore-env=all --help topics > /dev/null
 
 exit_rule=gt0-to-0,le0-to-1
-expect_output 0 alpha "$msr" --ignore-env=all -p "$input" -t '^alpha$' -PAC --exit "$exit_rule"
-expect_output 1 '' "$msr" --ignore-env=all -p "$input" -t '^missing$' -PAC --exit "$exit_rule"
-expect_output 0 gamma "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -PAC --exit "$exit_rule"
+expect_output 0 alpha "$msr" --ignore-env=all -p "$input_arg" -t '^alpha$' -PAC --exit "$exit_rule"
+expect_output 1 '' "$msr" --ignore-env=all -p "$input_arg" -t '^missing$' -PAC --exit "$exit_rule"
+expect_output 0 gamma "$msr" --ignore-env=all -p "$input_arg" -t '^alpha$' -o gamma -PAC --exit "$exit_rule"
 expect_output 0 $'alpha\nbeta' cat "$input"
-expect_output 0 '' "$msr" --ignore-env=all -p "$input" -t '^alpha$' -o gamma -R -PAC --exit "$exit_rule"
+expect_output 0 '' "$msr" --ignore-env=all -p "$input_arg" -t '^alpha$' -o gamma -R -PAC --exit "$exit_rule"
 expect_output 0 $'gamma\nbeta' cat "$input"
 printf 'alpha\nalpha\nbeta\n' | expect_output 0 $'alpha\nbeta' \
     "$nin" --ignore-env=all --first stdin --latter nul -u -PAC --exit "$exit_rule"
 printf 'alpha\nalpha\nbeta\n' | expect_output 0 alpha \
-    "$nin" --ignore-env=all --first stdin --latter "$input" -u -Z -PAC --exit "$exit_rule"
+    "$nin" --ignore-env=all --first stdin --latter "$input_arg" -u -Z -PAC --exit "$exit_rule"
 printf 'gamma\nbeta\n' | expect_output 1 '' \
-    "$nin" --ignore-env=all --first stdin --latter "$input" -u -Z -PAC --exit "$exit_rule"
+    "$nin" --ignore-env=all --first stdin --latter "$input_arg" -u -Z -PAC --exit "$exit_rule"
 printf 'id=alpha:first\nid=beta:first\nid=alpha:duplicate\n' | expect_output 0 $'alpha\nbeta' \
     "$nin" --ignore-env=all --first stdin --latter nul --regex-first '^id=([a-z]+):' -u -PAC --exit "$exit_rule"
 
