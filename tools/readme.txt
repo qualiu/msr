@@ -39,6 +39,13 @@ Scripts and tests
 - For structured output, use --output-format jsonl and --help jsonl. Read the
   final summary for completeness (scanComplete and hadErrors) and counts;
   do not parse human-readable summaries. Do not mix JSONL with -A or -I.
+- Plain --repos -l lists Git candidates. --git-ls-args narrows the Git
+  selection, not the current filesystem state. A tracked candidate can be
+  deleted or not be a regular file. Check before opening and handle races.
+- On builds with the Git coverage fix, read summary.reposCoverage alongside
+  scanComplete and hadErrors; coverage only describes Git target enumeration.
+  A partial scan or a scan with no valid Git targets can exit 0. Do not treat
+  a missing reposCoverage field as evidence that all Git targets were covered.
 - linux-test.sh and windows-test.bat test the bundled pair without installing
   it. test-nin.cmd runs only nin checks. They use synthetic inputs rather than
   extracting commands from docs or comparing old logs. The other historical

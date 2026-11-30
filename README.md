@@ -93,6 +93,12 @@ pwsh -NoProfile -File .\tools\tests\windows-smoke.ps1 -Architecture x86
 
 The main tests cover file search, an empty result, replacement preview and write, and `nin` deduplication and directional difference. The Windows suite also parses both tools' JSONL and checks for a complete, error-free final summary. These are smoke tests, not full platform regression or performance results.
 
+### Verify Git coverage on a release candidate
+
+With Python 3 and Git available, run `python3 tools/tests/repos-regression.py <MSR_BINARY> <EXPECTED_SHA256>` for each target build that claims the Git coverage fix. On Windows, use `py -3` if `python3` is not available. The gate checks the binary's digest before running it and tests mixed targets, valid empty repositories, Git errors, count exits, and candidate listing with `--git-ls-args`.
+
+This is a release gate, separate from the bundled smoke tests. Binaries that predate `reposCoverage` fail this gate. A pass applies only to the exact binary and environment tested.
+
 ## Historical material
 
 The [legacy master README](https://github.com/qualiu/msr/blob/master/README.md) preserves the old download commands, screenshots, and examples. The [historical performance reports](perf/README.md) and [usage screenshots](usage-by-running/README.md) do not characterize the new binaries. External extensions and other repositories may still use the legacy downloads.
